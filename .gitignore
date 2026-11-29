@@ -1,0 +1,30 @@
+# Raw data is tracked with DVC (see data/*.dvc), not git
+#
+G220
+.commandcode
+data/processed/
+mlruns/
+mlartifacts/
+mlflow.db
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.pytest_cache/
+.coverage
+.coverage.*
+.ruff_cache/
+htmlcov/
+.env
+deploy/.env
+
+# CLAUDE.md holds personal account and server details; the repo is public
+CLAUDE.md
+.env
+deploy/.env
+.venv/
+node_modules/
+mlflow.db
+mlruns/
+__pycache__/
