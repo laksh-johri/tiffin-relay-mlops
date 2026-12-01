@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mp036-api
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: mp036-api
+  template:
+    metadata:
+      labels:
+        app: mp036-api
+    spec:
+      containers:
+        - name: mp036-api
+          image: mp036-api:1.0
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 20

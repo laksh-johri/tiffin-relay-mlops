@@ -1,0 +1,13 @@
+paths:
+  train: data/raw/train.csv
+  later: data/raw/later.csv
+  holdout: data/raw/holdout_features.csv
+  model: models/model.joblib
+  findings: reports/findings.yaml
+  predictions: predictions/holdout_predictions.csv
+model:
+  random_state: 42
+  validation_fraction: 0.2
+monitoring:
+  psi_bins: 10
+  promotion_relative_mae_reduction: 0.08

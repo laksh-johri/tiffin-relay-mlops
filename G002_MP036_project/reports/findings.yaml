@@ -1,0 +1,53 @@
+group_id: G002
+problem_id: MP036
+data_issues:
+  leaking_column:
+    present: true
+    column: delivered_min_from_receipt
+  unit_mixup:
+    present: false
+    column: null
+    group_value: null
+    factor: null
+  sentinel_value:
+    present: false
+    column: null
+    value: null
+    count: null
+  duplicate_rows:
+    present: true
+    count: 60
+  stuck_sensor:
+    present: true
+    column: wait_at_station_min
+    start_date: '2026-04-25'
+    end_date: '2026-05-14'
+  target_typos:
+    present: true
+    count: 8
+  spelling_variants:
+    present: true
+    column: transport
+    true_levels: 3
+tracking:
+  experiment_name: MP036_Tiffin_Delivery
+  best_run_id: 9b486248e3014f519c875180a1d42c7f
+  registered_model_name: MP036_Tiffin_Delivery_Model
+  champion_version: 2
+monitoring:
+  psi:
+    distance_km: 2.988015871440186
+    tiffins: 0.031463770634816424
+    handovers: 0.007041538710419731
+    wait_at_station_min: 0.025165665191890414
+    rider_age: 0.01296956318757264
+    temp_c: 0.04400804075922285
+  most_drifted_feature: distance_km
+  mae_by_group:
+    Central: 8.476699662356655
+    Old City: 10.482686689246574
+    Suburb: 27.750781192520705
+  worst_served_group: Suburb
+  mae_v1_on_check: 16.442884098424244
+  mae_v2_on_check: 4.988413541165288
+  decision: promote

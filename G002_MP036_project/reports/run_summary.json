@@ -1,0 +1,104 @@
+{
+  "issues": {
+    "leaking_column": {
+      "present": true,
+      "column": "delivered_min_from_receipt"
+    },
+    "unit_mixup": {
+      "present": false,
+      "column": null,
+      "group_value": null,
+      "factor": null
+    },
+    "sentinel_value": {
+      "present": false,
+      "column": null,
+      "value": null,
+      "count": null
+    },
+    "duplicate_rows": {
+      "present": true,
+      "count": 60
+    },
+    "stuck_sensor": {
+      "present": true,
+      "column": "wait_at_station_min",
+      "start_date": "2026-04-25",
+      "end_date": "2026-05-14",
+      "value": 21.7,
+      "count": 122
+    },
+    "target_typos": {
+      "present": true,
+      "count": 8,
+      "values": [
+        491.0,
+        338.0,
+        713.0,
+        425.0,
+        655.0,
+        861.0,
+        291.0,
+        256.0
+      ]
+    },
+    "spelling_variants": {
+      "present": true,
+      "column": "transport",
+      "true_levels": 3,
+      "observed_levels": 19
+    },
+    "data_sha256": "9e0d54b6ad19254551478c670911b564b220d8ec29a088b622fb59a48126018c"
+  },
+  "validation_runs": [
+    {
+      "params": {
+        "kind": "random_forest",
+        "n_estimators": 300,
+        "max_depth": null,
+        "min_samples_leaf": 2
+      },
+      "mae": 3.922242973605098,
+      "run_id": "1f523f5bd966432a889e7d4277acfc4d"
+    },
+    {
+      "params": {
+        "kind": "extra_trees",
+        "n_estimators": 300,
+        "max_depth": null,
+        "min_samples_leaf": 2
+      },
+      "mae": 3.730401500000002,
+      "run_id": "8ea0f9ce99b24a66960ddb6eaa8fcc02"
+    },
+    {
+      "params": {
+        "kind": "gradient_boosting",
+        "n_estimators": 200,
+        "max_depth": 3,
+        "min_samples_leaf": 2
+      },
+      "mae": 3.0765609199307615,
+      "run_id": "11853bea13724e32857fea486a8cdea7"
+    }
+  ],
+  "mae_by_group": {
+    "Central": 8.476699662356655,
+    "Old City": 10.482686689246574,
+    "Suburb": 27.750781192520705
+  },
+  "psi": {
+    "distance_km": 2.988015871440186,
+    "tiffins": 0.031463770634816424,
+    "handovers": 0.007041538710419731,
+    "wait_at_station_min": 0.025165665191890414,
+    "rider_age": 0.01296956318757264,
+    "temp_c": 0.04400804075922285
+  },
+  "mae_v1_on_check": 16.442884098424244,
+  "mae_v2_on_check": 4.988413541165288,
+  "decision": "promote",
+  "champion_version": 2,
+  "holdout_rows": 250,
+  "v2_run_id": "e5e3c97fa17f41778495a9b897fa6534"
+}

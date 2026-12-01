@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MP036 – Tiffin Delivery Time Predictor</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2a2118;--mut:#6f6254;--line:#e6ddd0;--acc:#c2410c;--accbg:#fff1e8;--ok:#166534;--okbg:#e7f6ec;--bad:#b91c1c;--badbg:#fdecec;--code:#f4efe7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130f;--card:#221c16;--ink:#f3ebe0;--mut:#b3a595;--line:#3a3128;--acc:#fb923c;--accbg:#33241a;--ok:#86efac;--okbg:#14301f;--bad:#fca5a5;--badbg:#3a1b1b;--code:#1c1712;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17130f;--card:#221c16;--ink:#f3ebe0;--mut:#b3a595;--line:#3a3128;--acc:#fb923c;--accbg:#33241a;--ok:#86efac;--okbg:#14301f;--bad:#fca5a5;--badbg:#3a1b1b;--code:#1c1712;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2rem 0}
+.sub{color:var(--mut);margin:0 0 18px}
+.badge{display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:99px;background:var(--accbg);color:var(--acc);border:1px solid var(--line);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:1rem;margin:0 0 12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+label{display:block;font-size:.8rem;color:var(--mut)}
+input,select{width:100%;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+:root[data-theme="dark"] button.primary{color:#17130f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.primary{color:#17130f}}
+.result{min-height:92px;border-radius:10px;padding:12px 14px;background:var(--code);border:1px solid var(--line)}
+.big{font-size:2.4rem;font-weight:700;line-height:1.1}
+.ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--bad)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+pre{margin:8px 0 0;padding:10px;border-radius:8px;background:var(--code);overflow-x:auto;font-size:.78rem;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{padding:10px;border:1px solid var(--line);border-radius:10px}
+.stat b{display:block;font-size:1.15rem}.stat span{font-size:.75rem;color:var(--mut)}
+.note{font-size:.8rem;color:var(--mut);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<span class="badge" id="mode">…</span>
+<h1>Tiffin delivery time predictor</h1>
+<p class="sub">Indore Dabba Relay Union · Group G002 · Problem MP036 · Predicts minutes from pick-up to the office desk.</p>
+
+<div class="grid">
+<section class="card">
+<h2>1 · Describe a tiffin batch</h2>
+<form id="f" novalidate>
+<div class="fields">
+<label>Distance (km)<input name="distance_km" type="number" step="0.1" value="8.5"></label>
+<label>Tiffins in batch<input name="tiffins" type="number" step="1" value="30"></label>
+<label>Handovers<input name="handovers" type="number" step="1" value="3"></label>
+<label>Wait at station (min)<input name="wait_at_station_min" type="number" step="0.1" value="12"></label>
+<label>Rider age (years)<input name="rider_age" type="number" step="1" value="35"></label>
+<label>Temperature at noon (°C)<input name="temp_c" type="number" step="0.1" value="30"></label>
+<label>Transport<select name="transport"><option value="bicycle">bicycle</option><option value="local_train">local_train</option><option value="scooter" selected>scooter</option></select></label>
+<label>Route zone<select name="route_zone"><option>Central</option><option>Suburb</option><option>Old City</option></select></label>
+<label>Pick-up time (display only)<input id="pickup" type="time" value="11:00"></label>
+</div>
+<div class="row">
+<button class="primary" type="submit">Predict delivery time</button>
+<button type="button" data-preset="short">Short Central trip</button>
+<button type="button" data-preset="long">Long Suburb trip</button>
+<button type="button" data-preset="bad">Try invalid: 36 km</button>
+</div>
+<p class="note">Client rules (enforced like the API schema): distance ≤ 35 km, tiffins ≥ 2.5. Anything else returns HTTP 422 and never reaches the model.</p>
+</form>
+</section>
+
+<section class="card">
+<h2>2 · Result</h2>
+<div class="result" id="result"><span style="color:var(--mut)">Press “Predict” to see the estimate.</span></div>
+<pre id="req">// request and response appear here</pre>
+<div class="row" style="margin-top:10px"><button type="button" id="health">Check GET /health</button><span id="hres" class="pill"></span></div>
+</section>
+</div>
+
+<section class="card" style="margin-top:16px">
+<h2>3 · What the pipeline found (from your run)</h2>
+<div class="stats">
+<div class="stat"><b>3.08 min</b><span>Best validation MAE (Gradient Boosting)</span></div>
+<div class="stat"><b>distance_km · PSI 2.99</b><span>Most drifted column in later data</span></div>
+<div class="stat"><b>Suburb · 27.75 min</b><span>Worst-served zone for v1 on later data</span></div>
+<div class="stat"><b>16.44 → 4.99 min</b><span>v1 vs v2 MAE on last 30% · v2 promoted to @champion</span></div>
+</div>
+<p class="note">Data problems detected: leaking receipt column, 60 duplicate rows, stuck wait sensor (25 Apr–14 May), 8 target typos (×10), 19 spellings of 3 transports. No unit mix-up or sentinel value.</p>
+</section>
+</main>
+<script>
+const MODEL = null;
+document.getElementById('mode').textContent = MODEL
+  ? 'Standalone demo · champion model v2 runs in your browser'
+  : 'Live API · POST /predict';
+
+const $ = id => document.getElementById(id);
+const FIELDS = ['distance_km','tiffins','handovers','wait_at_station_min','rider_age','temp_c','transport','route_zone'];
+const PRESETS = {
+  short:{distance_km:3.2,tiffins:12,handovers:1,wait_at_station_min:5,rider_age:28,temp_c:27,transport:'bicycle',route_zone:'Central'},
+  long:{distance_km:19.5,tiffins:45,handovers:4,wait_at_station_min:15,rider_age:42,temp_c:36,transport:'bicycle',route_zone:'Suburb'},
+  bad:{distance_km:36,tiffins:30,handovers:3,wait_at_station_min:12,rider_age:35,temp_c:30,transport:'scooter',route_zone:'Central'}
+};
+function readForm(){
+  const f=$('f'), o={};
+  for(const k of FIELDS){const v=f.elements[k].value; o[k]=(k==='transport'||k==='route_zone')?v:(v===''?null:Number(v));}
+  return o;
+}
+function setForm(p){for(const k of FIELDS)$('f').elements[k].value=p[k];}
+
+function validate(p){
+  const e=[], add=(f,m)=>e.push({loc:['body',f],msg:m,type:'value_error'});
+  if(p.distance_km==null||!(p.distance_km>0))add('distance_km','Input should be greater than 0');
+  else if(p.distance_km>35)add('distance_km','Input should be less than or equal to 35');
+  if(p.tiffins==null||p.tiffins<2.5)add('tiffins','Input should be greater than or equal to 2.5');
+  if(p.handovers==null||p.handovers<0||!Number.isInteger(p.handovers))add('handovers','Input should be a whole number ≥ 0');
+  if(p.wait_at_station_min==null||p.wait_at_station_min<0)add('wait_at_station_min','Input should be greater than or equal to 0');
+  if(p.rider_age==null||p.rider_age<12||p.rider_age>100)add('rider_age','Input should be between 12 and 100');
+  if(p.temp_c==null)add('temp_c','Field required');
+  return e;
+}
+function localPredict(r){
+  const x=MODEL.num.map((n,i)=>Math.fround((r[n]-MODEL.mean[i])/MODEL.scale[i]));
+  MODEL.cats.transport.forEach(c=>x.push(r.transport===c?1:0));
+  MODEL.cats.route_zone.forEach(c=>x.push(r.route_zone===c?1:0));
+  let s=MODEL.init;
+  for(const t of MODEL.trees){let n=0;while(t.l[n]!==-1)n=x[t.f[n]]<=t.t[n]?t.l[n]:t.r[n];s+=MODEL.lr*t.v[n];}
+  return s;
+}
+async function callPredict(p){
+  if(MODEL){
+    const e=validate(p);
+    return e.length?{status:422,body:{detail:e}}:{status:200,body:{prediction:localPredict(p)}};
+  }
+  const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+  return {status:r.status,body:await r.json()};
+}
+function eta(mins){
+  const [h,m]=($('pickup').value||'11:00').split(':').map(Number);
+  const t=h*60+m+Math.round(mins), hh=Math.floor(t/60)%24, mm=t%60;
+  return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+$('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const p=readForm(), box=$('result');
+  try{
+    const {status,body}=await callPredict(p);
+    $('req').textContent='POST /predict\n'+JSON.stringify(p,null,2)+'\n\n← HTTP '+status+'\n'+JSON.stringify(body,null,2);
+    if(status===200){
+      box.className='result ok';
+      box.innerHTML='<div class="big">'+body.prediction.toFixed(1)+' min</div><div>Expected at the office around <b>'+eta(body.prediction)+'</b> if picked up at '+$('pickup').value+'.</div>';
+    }else{
+      box.className='result bad';
+      const d=Array.isArray(body.detail)?body.detail.map(x=>(x.loc||[]).slice(-1)[0]+': '+x.msg).join('<br>'):String(body.detail);
+      box.innerHTML='<b>HTTP '+status+' – request rejected before reaching the model</b><br>'+d;
+    }
+  }catch(err){
+    box.className='result bad';
+    box.textContent='Could not reach the API: '+err.message;
+  }
+});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{setForm(PRESETS[b.dataset.preset]);$('f').requestSubmit();}));
+$('health').addEventListener('click',async()=>{
+  const el=$('hres');
+  if(MODEL){el.textContent='n/a in standalone demo';return;}
+  try{const r=await fetch('/health');const j=await r.json();el.textContent=r.status+' '+JSON.stringify(j);el.className='pill ok';}
+  catch(e){el.textContent='unreachable';el.className='pill bad';}
+});
+</script>
+</body>
+</html>
