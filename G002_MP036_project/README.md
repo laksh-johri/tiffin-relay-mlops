@@ -38,6 +38,6 @@ The CSV files are supplied for local use and are ignored by Git. Track them with
 
 The best validation MAE was 3.08 minutes (Gradient Boosting). `distance_km` had the largest PSI at 2.99, and Suburb had the highest v1 MAE on later data at 27.75 minutes. On the final check split, v1 MAE was 16.44 and v2 MAE was 4.99, so the 8% rule promotes v2 as registry version 2. The generated September prediction file has all 250 rows.
 
-Group members (from the supplied group file): Uditmalik (S24CSEU0099), LakshJohri (S24CSEU0069), AryanShauryaSingh (S24CSEU0954), Krish. (S24CSEU0042).
+Group members (from the supplied group file): Uditmalik (S24CSEU0099), LakshJohri (S24CSEU0069), AryanSinghShaurya (S24CSEU0954), Krish. (S24CSEU0042).
 
 See `PRESENTATION.md` for a short demo walkthrough. Actual GitHub publication, CI green status, and form submission require the group’s own account and repository.
